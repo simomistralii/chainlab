@@ -42,6 +42,7 @@ STDLIB = {
     "ast",
     "base64",
     "collections",
+    "csv",
     "dataclasses",
     "datetime",
     "decimal",

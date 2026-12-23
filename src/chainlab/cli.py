@@ -8,6 +8,7 @@ all and checks the crypto against published vectors.
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import sys
 from collections.abc import Sequence
@@ -251,7 +252,27 @@ def cmd_index(args: argparse.Namespace) -> int:
         db.close()
 
 
+_CSV_COLUMNS = {
+    "tx-counts": ("day", "tx_count"),
+    "top": ("address", "sent_count", "received_count", "first_height", "last_height"),
+    "address": ("direction", "txid", "height", "block_time", "counterparty", "value", "status"),
+}
+
+
+def _print_analysis_csv(topic: str, payload: dict[str, Any]) -> None:
+    writer = csv.DictWriter(sys.stdout, fieldnames=_CSV_COLUMNS[topic], lineterminator="\n")
+    writer.writeheader()
+    if topic == "address":
+        for direction in ("sent", "received"):
+            for row in payload[direction]:
+                writer.writerow({"direction": direction, **row})
+    else:
+        writer.writerows(payload["days" if topic == "tx-counts" else "addresses"])
+
+
 def cmd_analysis(args: argparse.Namespace) -> int:
+    if args.csv and args.topic not in _CSV_COLUMNS:
+        raise ValidationError("--csv supports tx-counts, top and address")
     if args.topic in {"address", "balance-history"} and not args.address:
         raise ValidationError(f"`analysis {args.topic}` needs --address")
     db = _db(args)
@@ -292,6 +313,9 @@ def cmd_analysis(args: argparse.Namespace) -> int:
             payload = {"addresses": analytics.top_addresses(db, args.chain)}
         else:
             payload = analytics.index_overview(db, args.chain)
+        if args.csv:
+            _print_analysis_csv(args.topic, payload)
+            return 0
         _print(payload, args.json)
         return 0
     finally:
@@ -442,7 +466,12 @@ def build_parser() -> argparse.ArgumentParser:
     index.add_argument("--address", help="address to snapshot after indexing")
     index.set_defaults(func=cmd_index)
 
-    analysis = with_json(add_parser("analysis", help="query the local index"))
+    analysis = add_parser("analysis", help="query the local index")
+    output = analysis.add_mutually_exclusive_group()
+    output.add_argument("--json", action="store_true", help="print JSON instead of text")
+    output.add_argument(
+        "--csv", action="store_true", help="print CSV for tx-counts, top or address (sent and received)"
+    )
     analysis.add_argument(
         "topic",
         choices=[
