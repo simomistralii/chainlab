@@ -523,7 +523,7 @@ def build_with_forge(project_dir: str | Path, *, forge: str = "forge") -> dict[s
     )
     if completed.returncode != 0:
         raise CapabilityError(f"forge build failed in {project}: {completed.stderr.strip()[:400]}")
-    artifacts = sorted(str(path.relative_to(project)) for path in project.glob("out/**/*.json"))
+    artifacts = sorted(path.relative_to(project).as_posix() for path in project.glob("out/**/*.json"))
     return {
         "project": str(project),
         "command": f"{forge} build --root {project}",
