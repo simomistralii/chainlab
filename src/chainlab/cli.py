@@ -219,8 +219,7 @@ def cmd_keys(args: argparse.Namespace) -> int:
 
 
 def cmd_index(args: argparse.Namespace) -> int:
-    db = _db(args)
-    try:
+    with _db(args) as db:
         if args.action == "status":
             _print(analytics.index_overview(db, args.chain), args.json)
             return 0
@@ -248,8 +247,6 @@ def cmd_index(args: argparse.Namespace) -> int:
             print(f"corrected {report.reorgs} reorg(s) at the tip before indexing", file=sys.stderr)
         _print(report.as_dict(), args.json)
         return 0
-    finally:
-        db.close()
 
 
 _CSV_COLUMNS = {
