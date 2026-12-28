@@ -49,7 +49,7 @@ solana            127.0.0.1:8899   localnet  node not running
 | **Gives you** | a CLI where every command takes `--json`, a SQLite index with reorg repair, a REST API and a three-file dashboard |
 | **Signs with** | its own pure-Python secp256k1 (RFC 6979) and ed25519, checked against published vectors |
 | **Depends on** | nothing at runtime: the standard library only |
-| **Tested by** | 467 tests with sockets blocked, a live devnet job on every push, CodeQL |
+| **Tested by** | 473 tests with sockets blocked, a live devnet job on every push, CodeQL |
 
 ## Quick start
 
@@ -233,6 +233,8 @@ chainlab index run --chain bitcoin --limit 200
 chainlab analysis overview  --chain bitcoin
 chainlab analysis address   --chain bitcoin --address bcrt1q...
 chainlab analysis tx-counts --chain ethereum
+# CSV also supports top and address (one direction column for sent and received).
+chainlab analysis tx-counts --chain ethereum --csv
 chainlab analysis tokens    --chain ethereum
 chainlab analysis events    --chain ethereum --address 0x...
 ```
@@ -305,7 +307,7 @@ the split.
 | Bitcoin signing and broadcast | built and signed a P2WPKH spend with chainlab's own code, the node accepted it, txid matched |
 | Solana message + signature bytes | byte-identical to `solders` (not a dependency) for the same inputs |
 | Solana adapter parsing and normalisation | against **recorded JSON-RPC shapes**; no validator ran here (1 GB of RAM), so these fixtures are written, not captured, and the file says so |
-| Indexer, analysis queries, API routes, CLI | 467 tests with sockets blocked; the end-to-end ones run the real command and the real server against a node on 127.0.0.1 that replays the recorded devnet and regtest responses |
+| Indexer, analysis queries, API routes, CLI | 473 tests with sockets blocked; the end-to-end ones run the real command and the real server against a node on 127.0.0.1 that replays the recorded devnet and regtest responses |
 | Cosmos adapter | REST gateway paths for height, block, balances, transaction and module queries, tested against the documented shapes; no gaiad ran here, and signing/broadcasting is refused with a reason |
 | Cardano | **not implemented.** A cardano-node speaks Ouroboros over a local socket, not HTTP, and the convenient alternatives are hosted services this project refuses. The kind is rejected at load time rather than stubbed |
 | Bitcoin-family chains by parameters | Litecoin and Dogecoin addresses built and decoded with their own version bytes and bech32 prefix, and a Bitcoin address refused on them (`tests/test_bitcoin_family.py`). No litecoind or dogecoind ran here, and `docs/bitcoin-family.md` says so |
@@ -425,7 +427,7 @@ python scripts/verify_contracts.py   # deployed code against the artifacts
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest          # 467 tests, no internet in any of them
+python -m pytest          # 473 tests, no internet in any of them
 chainlab selftest         # 16 published vectors, no node needed
 python tools/figures.py --check
 ruff check src tests scripts tools
