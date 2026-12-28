@@ -275,8 +275,7 @@ def cmd_analysis(args: argparse.Namespace) -> int:
         raise ValidationError("--csv supports tx-counts, top and address")
     if args.topic in {"address", "balance-history"} and not args.address:
         raise ValidationError(f"`analysis {args.topic}` needs --address")
-    db = _db(args)
-    try:
+    with _db(args) as db:
         if args.topic == "address":
             payload = analytics.address_summary(db, args.chain, args.address)
         elif args.topic == "balance-history":
@@ -318,8 +317,6 @@ def cmd_analysis(args: argparse.Namespace) -> int:
             return 0
         _print(payload, args.json)
         return 0
-    finally:
-        db.close()
 
 
 def cmd_contracts(args: argparse.Namespace) -> int:
